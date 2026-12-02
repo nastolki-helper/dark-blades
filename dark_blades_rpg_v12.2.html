@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тёмные Клинки v12.2 — Dark Fantasy RPG</title>
+<style>
+  :root {
+    --bg-dark: #140f0b;
+    --bg-panel: #1f1711;
+    --parchment: #f3e6d0;
+    --parchment-dark: #e2cfa9;
+    --border-bronze: #7a5832;
+    --border-gold: #c89b3c;
+    --text-dark: #26180d;
+    --text-light: #f4ead8;
+    --text-muted: #b09a7d;
+    --r-common: #d4d4d8;
+    --r-rare: #22c55e;
+    --r-enchant: #3b82f6;
+    --r-mystic: #a855f7;
+    --r-legend: #f97316;
+    --r-divine: #ef4444;
+    --r-radiant: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  #app {
+    width: 100%;
+    max-width: 460px;
+    background: linear-gradient(180deg, #1b130d 0%, #120c08 100%);
+    border-left: 1px solid var(--border-bronze);
+    border-right: 1px solid var(--border-bronze);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 24px;
+  }
+  /* Header */
+  .top-bar {
+    background: linear-gradient(180deg, #2b1e14 0%, #1c130c 100%);
+    border-bottom: 2px solid var(--border-bronze);
+    padding: 8px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .hero-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-title-box { display: flex; align-items: center; gap: 8px; }
+  .hero-mini-ava {
+    width: 36px; height: 36px; border-radius: 6px;
+    border: 1px solid var(--border-gold);
+    background: #2c1e14; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .hero-name { font-weight: bold; font-size: 14px; color: #f6d37c; }
+  .lvl-badge {
+    background: #5c3d1e; border: 1px solid var(--border-gold);
+    padding: 1px 6px; border-radius: 4px; font-size: 11px; color: #ffe8a3; margin-left: 4px;
+  }
+  .sub-stats { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .xp-track {
+    width: 100%; height: 5px; background: #0e0906; border-radius: 3px;
+    margin: 6px 0; overflow: hidden; border: 1px solid #4a3520;
+  }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #b45309, #fbbf24); transition: width 0.25s; }
+  .currency-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; background: rgba(0,0,0,0.35); padding: 4px 8px; border-radius: 5px;
+    border: 1px solid #3c2a19;
+  }
+  .curr-group { display: flex; gap: 10px; align-items: center; }
+  .btn-test {
+    background: linear-gradient(180deg, #2d5a3c, #1c3b26);
+    border: 1px solid #4ade80; color: #dcfce7;
+    padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 4px; padding: 6px 8px; background: #18110b;
+    border-bottom: 1px solid var(--border-bronze);
+  }
+  .nav-btn {
+    background: #261b12; border: 1px solid #523a22; border-radius: 6px;
+    padding: 6px 2px; color: var(--text-muted); font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+    font-family: inherit;
+  }
+  .nav-btn.active {
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color: var(--text-dark); font-weight: bold; border-color: var(--border-gold);
+  }
+  .nav-icon { font-size: 15px; }
+  /* Subtabs */
+  .sub-tabs { display: flex; gap: 6px; padding: 8px 10px 4px; }
+  .sub-btn {
+    flex: 1; padding: 6px 4px; border-radius: 6px; font-size: 11px; font-weight: bold;
+    background: #241911; color: var(--text-muted); border: 1px solid #4a3520; cursor: pointer;
+    font-family: inherit;
+  }
+  .sub-btn.active {
+    background: linear-gradient(180deg, var(--parchment), var(--parchment-dark));
+    color: var(--text-dark); border-color: var(--border-gold);
+  }
+  /* Sections & Cards */
+  .section { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .card-dark {
+    background: linear-gradient(180deg, #241a12 0%, #19120c 100%);
+    border: 1px solid var(--border-bronze); border-radius: 8px; padding: 10px;
+  }
+  .parchment-box {
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color: var(--text-dark); border: 2px solid var(--border-bronze);
+    border-radius: 8px; padding: 10px; box-shadow: inset 0 0 12px rgba(101, 67, 33, 0.25);
+  }
+  .stat-line {
+    display: flex; justify-content: space-between; font-size: 12px;
+    padding: 3px 0; border-bottom: 1px dotted rgba(62, 39, 35, 0.35);
+  }
+  .stat-line:last-child { border-bottom: none; }
+  /* Mannequin Overkings Style - Fixed 3 columns */
+  .mannequin-grid {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) 50px;
+    gap: 6px;
+    align-items: stretch;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .slot-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: space-between;
+    width: 50px;
+  }
+  .equip-slot {
+    width: 50px; height: 50px;
+    background: radial-gradient(circle, #2a1e15 0%, #140e09 100%);
+    border: 1.5px solid #594026; border-radius: 6px;
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.8);
+    flex-shrink: 0;
+  }
+  .equip-slot .slot-placeholder { font-size: 17px; opacity: 0.28; }
+  .equip-slot .item-icon { font-size: 21px; }
+  .equip-slot .item-lvl {
+    position: absolute; bottom: 2px; font-size: 9px; font-weight: bold;
+    background: rgba(0,0,0,0.78); padding: 0 4px; border-radius: 3px; color: #e5e7eb;
+  }
+  .enh-badge {
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: bold; padding: 0 5px; border-radius: 4px;
+    background: #1f1711; border: 1px solid #9ca3af; color: #fff; white-space: nowrap;
+    z-index: 5;
+  }
+  .enh-badge.temp-glow {
+    background: linear-gradient(180deg, #f59e0b, #b45309);
+    border-color: #fef08a; color: #1c1005;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+  }
+  /* Stone Arch Center */
+  .stone-arch {
+    background: radial-gradient(ellipse at 50% 35%, #38271a 0%, #17100a 75%, #0d0906 100%);
+    border: 2px solid #694b2b;
+    border-radius: 85px 85px 10px 10px;
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    overflow: hidden; min-height: 330px; padding: 8px 4px;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.9);
+    min-width: 0;
+  }
+  .arch-torch {
+    position: absolute; top: 54px; font-size: 17px;
+    filter: drop-shadow(0 0 8px #f97316);
+    animation: flicker 1.6s infinite alternate;
+    z-index: 3;
+  }
+  @keyframes flicker { 0% { opacity: 0.8; transform: scale(0.96); } 100% { opacity: 1; transform: scale(1.06); } }
+  .hero-art-img {
+    width: 100%; max-height: 265px; object-fit: contain;
+    z-index: 2; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.85));
+  }
+  .hero-silhouette {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    margin-bottom: 32px; z-index: 2;
+  }
+  .hero-silhouette-icon {
+    font-size: 92px;
+    filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.4));
+  }
+  .hero-silhouette-hint {
+    font-size: 10px; color: #b09a7d; margin-top: 4px; text-align: center;
+  }
+  .art-tag {
+    position: absolute; top: 10px; font-size: 9px;
+    background: rgba(0,0,0,0.68); padding: 2px 7px; border-radius: 10px;
+    color: #d6c5ae; border: 1px solid #523a22; z-index: 4;
+  }
+  .btn-upload-art {
+    z-index: 4; background: rgba(28, 19, 12, 0.92);
+    border: 1px solid var(--border-gold); color: #fde68a;
+    padding: 4px 9px; border-radius: 6px; font-size: 10px; cursor: pointer;
+    margin-top: 4px;
+  }
+  /* Buttons */
+  .btn-gold {
+    background: linear-gradient(180deg, #d99b38 0%, #9a6316 100%);
+    border: 1px solid #fde68a; color: #1c1004; font-weight: bold;
+    padding: 7px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-crimson {
+    background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+    border: 1px solid #fca5a5; color: #fff; font-weight: bold;
+    padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit;
+  }
+  .btn-dark {
+    background: #291d14; border: 1px solid #694b2b; color: #f3e6d0;
+    padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: inherit;
+  }
+  /* Inventory Grid */
+  .inv-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .inv-cell {
+    aspect-ratio: 1 / 1; background: #18110b; border: 1.5px solid #4d3722;
+    border-radius: 6px; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+  }
+  .inv-qty {
+    position: absolute; bottom: 2px; left: 4px; font-size: 10px; font-weight: bold;
+    color: #fff; text-shadow: 1px 1px 1px #000;
+  }
+  .inv-lvl {
+    position: absolute; top: 2px; right: 3px; font-size: 9px; color: #d6c5ae;
+  }
+  /* Dragon Slots */
+  .dragon-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  }
+  .dragon-slot {
+    background: #1a120c; border: 1.5px solid #5c4024; border-radius: 8px;
+    padding: 6px 4px; text-align: center; cursor: pointer;
+  }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 400px; max-height: 88vh; overflow-y: auto;
+    background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+    color: var(--text-dark); border: 2px solid var(--border-gold);
+    border-radius: 10px; padding: 14px; box-shadow: 0 12px 35px rgba(0,0,0,0.9);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #9c7a54; padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .boss-tier-card {
+    background: #241911; color: var(--text-light);
+    border: 1.5px solid #694b2b; border-radius: 8px;
+    padding: 9px; margin-bottom: 8px;
+  }
+  .boss-tier-card.locked { opacity: 0.65; border-style: dashed; }
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: #24180f; border: 1px solid var(--border-gold); color: #fef3c7;
+    padding: 8px 14px; border-radius: 8px; font-size: 12px; z-index: 200;
+    display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.8); max-width: 90%; text-align: center;
+  }
+  /* 2D Battle Canvas */
+  #battle-canvas {
+    width: 100%; height: 190px; background: #120c08;
+    border: 2px solid var(--border-bronze); border-radius: 8px; display: block;
+  }
+  .world-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+  .world-pill {
+    padding: 5px 10px; border-radius: 6px; font-size: 11px; white-space: nowrap;
+    background: #261b12; border: 1px solid #523a22; color: var(--text-muted); cursor: pointer;
+  }
+  .world-pill.active {
+    background: var(--parchment); color: var(--text-dark); font-weight: bold; border-color: var(--border-gold);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="hero-header-row">
+      <div class="hero-title-box">
+        <div class="hero-mini-ava" id="hdr-ava">🧙‍♂️</div>
+        <div>
+          <div><span class="hero-name" id="hdr-name">Мейстер-Пиромант</span><span class="lvl-badge" id="hdr-lvl">Ур. 1</span></div>
+          <div class="sub-stats">⚔️ Мощь: <b id="hdr-power" style="color:#fde68a">0</b> • <span id="hdr-title">«Новобранец Ордена»</span></div>
+        </div>
+      </div>
+      <button class="btn-test" onclick="openTestModal()">🧪 Тест</button>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="hdr-xp-bar" style="width:20%"></div></div>
+    <div class="currency-bar">
+      <div class="curr-group">
+        <span>🟡 <b id="cur-gold">0</b></span>
+        <span>⚪ <b id="cur-silver">12</b></span>
+        <span>🟤 <b id="cur-copper">50</b></span>
+      </div>
+      <div class="curr-group">
+        <span>🥩 <b id="cur-meat">12</b></span>
+        <span>💎 <b id="cur-rubies">350</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION -->
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchTab('hero')" id="nav-hero"><span class="nav-icon">🧙‍♂️</span>Герой</button>
+    <button class="nav-btn" onclick="switchTab('worlds')" id="nav-worlds"><span class="nav-icon">🗺️</span>9 Миров</button>
+    <button class="nav-btn" onclick="switchTab('bag')" id="nav-bag"><span class="nav-icon">🎒</span>Сумка</button>
+    <button class="nav-btn" onclick="switchTab('market')" id="nav-market"><span class="nav-icon">⚖️</span>Биржа</button>
+    <button class="nav-btn" onclick="switchTab('guild')" id="nav-guild"><span class="nav-icon">🏰</span>Гильдия</button>
+  </div>
+
+  <!-- TAB: HERO -->
+  <div id="tab-hero" class="section">
+    <div class="sub-tabs" style="padding:0">
+      <button class="sub-btn active" onclick="switchHeroSub('mannequin')" id="hsub-mannequin">🛡️ Манекен (12)</button>
+      <button class="sub-btn" onclick="switchHeroSub('dragons')" id="hsub-dragons">🐉 Драконы (4)</button>
+      <button class="sub-btn" onclick="switchHeroSub('camp')" id="hsub-camp">⛺ Лагерь (8)</button>
+      <button class="sub-btn" onclick="switchHeroSub('ach')" id="hsub-ach">🏅 ОД</button>
+    </div>
+
+    <!-- Sub: Mannequin -->
+    <div id="hero-sub-mannequin">
+      <div class="card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div>
+            <div style="font-weight:bold; color:#f6d37c; font-size:13px;" id="mq-class-name">Мейстер-Пиромант</div>
+            <div style="font-size:11px; color:var(--text-muted);" id="mq-class-desc">Повелитель стихий и дикого огня</div>
+          </div>
+          <div id="temp-buff-pill" style="font-size:10px; background:#3b2613; border:1px solid #f59e0b; padding:3px 6px; border-radius:6px; color:#fde68a; white-space:nowrap;">
+            ⚡ Сет +0 (Не активен)
+          </div>
+        </div>
+
+        <div class="mannequin-grid">
+          <!-- Left 6 slots -->
+          <div class="slot-col" id="slots-left"></div>
+
+          <!-- Center Arch -->
+          <div class="stone-arch">
+            <span class="arch-torch" style="left:10px;">🔥</span>
+            <span class="arch-torch" style="right:10px;">🔥</span>
+            <div class="art-tag" id="art-key-label">mage_0.webp</div>
+            <div id="hero-visual-container" style="display:flex; align-items:flex-end; justify-content:center; width:100%; flex:1;"></div>
+            <input type="file" id="art-file-input" accept="image/*" style="display:none" onchange="handleArtUpload(event)">
+            <button class="btn-upload-art" onclick="document.getElementById('art-file-input').click()">🖼️ Загрузить арт</button>
+          </div>
+
+          <!-- Right 6 slots -->
+          <div class="slot-col" id="slots-right"></div>
+        </div>
+
+        <!-- Companion & Forge row -->
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <div style="flex:1; background:#17100a; border:1px solid #594026; border-radius:6px; padding:6px 8px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:20px;">🦅</span>
+            <div>
+              <div style="font-size:11px; font-weight:bold; color:#fde68a;">Тотемный Грифон</div>
+              <div style="font-size:10px; color:var(--text-muted);">+15% к стихийному урону отряда</div>
+            </div>
+          </div>
+          <button class="btn-gold" onclick="switchTab('bag'); switchBagSub('forge');">🔮 Кузница</button>
+        </div>
+      </div>
+
+      <!-- Parchment Stats Scroll -->
+      <div class="parchment-box" style="margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:12px; border-bottom:1px solid #8c6a43; padding-bottom:4px; margin-bottom:4px;">
+          <span>ПАРАМЕТРЫ ПОВЕЛИТЕЛЯ И ОТРЯДА</span>
+          <span>ОД: <span id="stat-od">0</span></span>
+        </div>
+        <div class="stat-line"><span>Общая боевая мощь</span><b id="stat-power">0</b></div>
+        <div class="stat-line"><span>Атака Повелителя (от надетых вещей)</span><b id="stat-atk">0</b></div>
+        <div class="stat-line"><span>Здоровье Повелителя (HP)</span><b id="stat-hp">0</b></div>
+        <div class="stat-line"><span>Боевые Драконы в строю</span><b id="stat-dragons">2 / 4</b></div>
+        <div class="stat-line"><span>Вечная заточка слотов (за ОД)</span><b id="stat-od-enh">+0 ур.</b></div>
+        <div class="stat-line"><span>Временный Тёмный Кристалл</span><b id="stat-temp-enh">Не активен</b></div>
+      </div>
+    </div>
+
+    <!-- Sub: Dragons & Eggs -->
+    <div id="hero-sub-dragons" style="display:none;">
+      <div class="card-dark">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:6px;">🥚 Инкубатор Яиц Драконов</div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <div style="background:#17100a; border:1px solid #71717a; border-radius:6px; padding:8px; text-align:center;">
+            <div style="font-size:22px;">🥚</div>
+            <div style="font-size:11px; font-weight:bold;">Обычное (<span id="egg-common">1</span>)</div>
+            <button class="btn-dark" style="margin-top:5px; width:100%;" onclick="hatchEgg('common')">Разбить</button>
+          </div>
+          <div style="background:#17100a; border:1px solid #3b82f6; border-radius:6px; padding:8px; text-align:center;">
+            <div style="font-size:22px;">💠</div>
+            <div style="font-size:11px; font-weight:bold; color:#93c5fd;">Редкое (<span id="egg-rare">0</span>)</div>
+            <button class="btn-dark" style="margin-top:5px; width:100%;" onclick="hatchEgg('rare')">Разбить</button>
+          </div>
+          <div style="background:#17100a; border:1px solid #f97316; border-radius:6px; padding:8px; text-align:center;">
+            <div style="font-size:22px;">🐉</div>
+            <div style="font-size:11px; font-weight:bold; color:#fdba74;">Древнее (<span id="egg-ancient">0</span>)</div>
+            <button class="btn-dark" style="margin-top:5px; width:100%;" onclick="hatchEgg('ancient')">Разбить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:bold; color:#f6d37c; font-size:13px;">⚔️ Боевой строй Драконов (4 слота)</span>
+          <span style="font-size:11px; color:#fde68a;">🥩 Мясо: <b id="dragon-meat-cnt">12</b></span>
+        </div>
+        <div class="dragon-row" id="active-dragons-grid"></div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">Нажмите на дракона в строю, чтобы накормить 🥩 Мясом (+уровень) или убрать в резерв.</div>
+      </div>
+
+      <div class="card-dark" style="margin-top:8px;">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:6px;">🔥 Питомник Драконов (Резерв)</div>
+        <div id="dragon-roster-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Camp (8 Classes) -->
+    <div id="hero-sub-camp" style="display:none;">
+      <div class="card-dark">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:4px;">⛺ Лагерь Ордена (8 Классов)</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Единый уровень профиля, но у каждого героя свой манекен на 12 слотов и классовая броня.</div>
+        <div id="camp-classes-list" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Sub: Achievements -->
+    <div id="hero-sub-ach" style="display:none;">
+      <div class="parchment-box">
+        <div style="font-weight:bold; font-size:13px; margin-bottom:4px;">🏅 Очки Достижений и Вечная Заточка</div>
+        <div style="font-size:11px; margin-bottom:6px;">Каждые <b>240 ОД</b> навсегда добавляют <b>+1</b> ко всем надетым вещам у всех 8 героев!</div>
+        <div id="ach-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 9 WORLDS -->
+  <div id="tab-worlds" class="section" style="display:none;">
+    <div class="card-dark">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-weight:bold; color:#f6d37c; font-size:13px;">🗺️ 9 Миров (Свободный вход)</span>
+        <span style="font-size:11px; color:#93c5fd;">⚡ Энергия: <b id="world-energy">30/30</b></span>
+      </div>
+      <div class="world-pills" id="world-selector"></div>
+      <div id="world-info-banner" style="background:#17100a; border:1px solid #4d3722; border-radius:6px; padding:7px; margin-top:6px; font-size:11px;"></div>
+    </div>
+
+    <div class="card-dark">
+      <div style="font-weight:bold; color:#fde68a; font-size:13px; margin-bottom:6px;">👑 Боссы Мира (Выбор режима и Сундуки)</div>
+      <div id="bosses-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+
+    <div class="card-dark">
+      <div style="font-weight:bold; color:#d6c5ae; font-size:13px; margin-bottom:6px;">⚔️ Локации Мира (10% шанс 🥩 Мяса с пачек)</div>
+      <div id="locations-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB: BAG & FORGE -->
+  <div id="tab-bag" class="section" style="display:none;">
+    <div class="sub-tabs" style="padding:0">
+      <button class="sub-btn active" onclick="switchBagSub('items')" id="bsub-items">🎒 Сумка и Сундуки</button>
+      <button class="sub-btn" onclick="switchBagSub('forge')" id="bsub-forge">🔮 Кузница и Заточка</button>
+    </div>
+
+    <div id="bag-sub-items">
+      <div class="card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-weight:bold; color:#f6d37c; font-size:13px;">Сумка (Вещи, Сундуки, Кристаллы)</span>
+          <button class="btn-dark" onclick="sellJunkItems()">💰 Продать белые</button>
+        </div>
+        <div class="inv-grid" id="inventory-grid"></div>
+      </div>
+    </div>
+
+    <div id="bag-sub-forge" style="display:none;">
+      <div class="card-dark">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:4px;">⚡ Временный Тёмный Кристалл на весь сет</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Усиливает все надетые вещи на +1 ур. (до +25) на 24ч (стак до 5 дней). На пустых слотах не отображается.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#17100a; border:1px solid #f59e0b; padding:8px; border-radius:6px;">
+          <div>
+            <div style="font-size:12px; font-weight:bold; color:#fde68a;">Уровень сета: +<span id="forge-temp-lvl">0</span> / 25</div>
+            <div style="font-size:11px; color:var(--text-muted);">Тёмных кристаллов: <b id="forge-dark-cnt">0</b> шт.</div>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-gold" onclick="useDarkCrystal()">🔮 Точить (+1)</button>
+            <button class="btn-dark" onclick="expireDarkCrystal()">Сброс</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="margin-top:8px;">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:6px;">🔨 Постоянная заточка надетых вещей</div>
+        <div id="forge-equipped-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: EXCHANGE & MARKET -->
+  <div id="tab-market" class="section" style="display:none;">
+    <div class="sub-tabs" style="padding:0">
+      <button class="sub-btn active" onclick="switchMarketSub('orderbook')" id="msub-orderbook">📈 Биржа (Стакан)</button>
+      <button class="sub-btn" onclick="switchMarketSub('radiant')" id="msub-radiant">❇️ Сияющий Обмен</button>
+      <button class="sub-btn" onclick="switchMarketSub('shop')" id="msub-shop">💎 Лавка Рубинов</button>
+    </div>
+
+    <!-- Order Book Exchange -->
+    <div id="market-sub-orderbook">
+      <div class="card-dark">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:4px;">📈 Биржа Ресурсов (Авто-матчинг заявок)</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
+          Если ваша цена покупки <b>&ge; цены продавца</b>, сделка срабатывает автоматически!
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <select id="ex-item-select" class="btn-dark" style="flex:1;" onchange="renderOrderBook()">
+            <option value="meat">🥩 Мясо для Драконов (в наличии: 0)</option>
+            <option value="chest_common">⚪ Обычный Сундук Босса</option>
+            <option value="chest_legend">🟠 Легендарный Сундук Босса</option>
+            <option value="chest_mythic">🟣 Мифический Сундук Босса</option>
+            <option value="crys_legend">🟠 Кристалл Легенд (Режим Босса)</option>
+            <option value="crys_mythic">🟣 Кристалл Мифов (Режим Босса)</option>
+            <option value="radiant_shard">❇️ Сияющий Осколок (9 мир)</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <!-- Sell Form -->
+          <div style="background:#17100a; border:1px solid #4d3722; border-radius:6px; padding:7px;">
+            <div style="font-size:11px; font-weight:bold; color:#fca5a5; margin-bottom:4px;">Продать (Стакан Ask)</div>
+            <input type="number" id="ex-sell-qty" value="10" min="1" placeholder="Кол-во" class="btn-dark" style="width:100%; margin-bottom:4px;">
+            <input type="number" id="ex-sell-price" value="15" min="1" placeholder="Цена ⚪ за 1 шт." class="btn-dark" style="width:100%; margin-bottom:6px;">
+            <button class="btn-crimson" style="width:100%;" onclick="placeExchangeOrder('sell')">Выставить</button>
+          </div>
+          <!-- Buy Form -->
+          <div style="background:#17100a; border:1px solid #4d3722; border-radius:6px; padding:7px;">
+            <div style="font-size:11px; font-weight:bold; color:#86efac; margin-bottom:4px;">Купить (Заявка Bid)</div>
+            <input type="number" id="ex-buy-qty" value="5" min="1" placeholder="Кол-во" class="btn-dark" style="width:100%; margin-bottom:4px;">
+            <input type="number" id="ex-buy-price" value="15" min="1" placeholder="Макс. цена ⚪/шт." class="btn-dark" style="width:100%; margin-bottom:6px;">
+            <button class="btn-gold" style="width:100%;" onclick="placeExchangeOrder('buy')">Купить / Ордер</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="margin-top:8px;">
+        <div style="font-weight:bold; color:#fde68a; font-size:12px; margin-bottom:6px;">Активный стакан заявок по выбранному товару</div>
+        <div id="orderbook-lists" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;"></div>
+      </div>
+    </div>
+
+    <!-- Radiant Exchange -->
+    <div id="market-sub-radiant" style="display:none;">
+      <div class="card-dark">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:bold; color:#10b981; font-size:13px;">❇️ Сияющий Обменник (9-й мир)</span>
+          <span style="font-size:12px;">Осколков: <b id="rad-shards-cnt" style="color:#6ee7b7;">0</b></span>
+        </div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Осколки (5%) и Сломанные Сияющие доспехи (разбор на 1–5 осколков) падают отдельно в 9-м мире.</div>
+        <div id="radiant-shop-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Ruby Shop -->
+    <div id="market-sub-shop" style="display:none;">
+      <div class="card-dark">
+        <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:8px;">💎 Лавка Рубинов и Обмен</div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#17100a; padding:8px; border-radius:6px; border:1px solid #4d3722;">
+            <div><div style="font-size:12px; font-weight:bold;">🟡 Обмен 10 💎 → 20 Золота</div><div style="font-size:10px; color:var(--text-muted);">Курс 1 Рубин = 2 Золотых</div></div>
+            <button class="btn-gold" onclick="buyRubyItem('gold')">10 💎</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#17100a; padding:8px; border-radius:6px; border:1px solid #4d3722;">
+            <div><div style="font-size:12px; font-weight:bold;">🐉 Древнее Яйцо Дракона</div><div style="font-size:10px; color:var(--text-muted);">Высокий шанс Мистического и Легендарного дракона</div></div>
+            <button class="btn-gold" onclick="buyRubyItem('ancient_egg')">50 💎</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#17100a; padding:8px; border-radius:6px; border:1px solid #4d3722;">
+            <div><div style="font-size:12px; font-weight:bold;">🥩 Запас Мяса (50 шт.)</div><div style="font-size:10px; color:var(--text-muted);">Быстрая прокачка боевых драконов</div></div>
+            <button class="btn-gold" onclick="buyRubyItem('meat_pack')">20 💎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: GUILD -->
+  <div id="tab-guild" class="section" style="display:none;">
+    <div class="card-dark">
+      <div style="font-weight:bold; color:#f6d37c; font-size:13px; margin-bottom:6px;">🏰 Гильдия Ордена</div>
+      <div id="guild-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BOSS MODE SELECTION (DIRECT ATTACK IN 4 MODES) -->
+<div class="modal-backdrop" id="modal-boss">
+  <div class="modal-card">
+    <div class="modal-header">
+      <b id="mb-title" style="font-size:14px;">👑 Выбор режима Босса</b>
+      <button class="btn-dark" onclick="closeModal('modal-boss')">✕</button>
+    </div>
+    <div style="font-size:11px; margin-bottom:8px;">
+      Выберите режим боя. Дополнительные режимы открываются по порядку побед над Боссом, а вход в них требует <b>1 Кристалл</b> соответствующего качества:
+    </div>
+    <div id="mb-tiers-container"></div>
+  </div>
+</div>
+
+<!-- MODAL: ITEM / CHEST DETAILS -->
+<div class="modal-backdrop" id="modal-item">
+  <div class="modal-card">
+    <div class="modal-header">
+      <b id="mi-title" style="font-size:14px;">Предмет</b>
+      <button class="btn-dark" onclick="closeModal('modal-item')">✕</button>
+    </div>
+    <div id="mi-body" style="font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- MODAL: 2D BATTLE -->
+<div class="modal-backdrop" id="modal-battle">
+  <div class="modal-card" style="background:#1c140d; color:var(--text-light);">
+    <div class="modal-header" style="border-color:#594026;">
+      <b id="bt-title" style="color:#fde68a; font-size:13px;">⚔️ 2D Поход</b>
+      <span id="bt-wave" style="font-size:11px; color:#93c5fd;">Волна 1/5</span>
+    </div>
+    <canvas id="battle-canvas" width="380" height="190"></canvas>
+    <div id="bt-log" style="font-size:11px; color:#d6c5ae; margin:6px 0; min-height:32px; background:#120c08; padding:6px; border-radius:6px;"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <button class="btn-gold" id="bt-ult-btn" onclick="castHeroUlt()">🔥 Ульта Повелителя (100 Маны)</button>
+      <button class="btn-dark" onclick="finishBattleInstant()">⚡ Завершить бой</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TEST PANEL -->
+<div class="modal-backdrop" id="modal-test">
+  <div class="modal-card">
+    <div class="modal-header">
+      <b>🧪 Панель тестирования v12.2</b>
+      <button class="btn-dark" onclick="closeModal('modal-test')">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <button class="btn-gold" onclick="testBoost(100)">⬆️ Уровень 100 + Сет + Ресурсы</button>
+      <button class="btn-gold" onclick="testBoost(200)">❇️ Уровень 200 (Сияющий 9-й мир)</button>
+      <button class="btn-dark" onclick="testGiveAwakenCrystals()">💠 Выдать по 5 Кристаллов Пробуждения (🟠🟣🔴)</button>
+      <button class="btn-dark" onclick="testGiveChestsAndDragons()">📦 Выдать Сундуки Боссов + Яйца + 100 🥩 Мяса</button>
+      <button class="btn-dark" onclick="testUnequipAll()">👕 Снять все вещи (проверка скрытия +N)</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===================== GAME DATA & STATE =====================
+const CLASSES = [
+  { id: 'mage', name: 'Мейстер-Пиромант', icon: '🧙‍♂️', desc: 'Повелитель стихий и дикого огня', ult: 'Взрыв Дикого Огня' },
+  { id: 'priest', name: 'Хранительница Пламени', icon: '🧝‍♀️', desc: 'Массовое исцеление отряда и драконов', ult: 'Свет Возрождения' },
+  { id: 'guard', name: 'Рыцарь-Командор', icon: '🛡️', desc: 'Непробиваемые щиты и срез урона боссов', ult: 'Несокрушимый Бастион' },
+  { id: 'berserk', name: 'Северный Горец', icon: '🪓', desc: 'Разгон атаки драконов каждый круг', ult: 'Кровавая Ярость' },
+  { id: 'amazon', name: 'Валькирия Юга', icon: '🏹', desc: 'Крит. урон и уклонение передней линии', ult: 'Град Копий' },
+  { id: 'witch', name: 'Чернокнижница Бездны', icon: '🔮', desc: 'Проклятия брони и вампиризм отряда', ult: 'Печать Разложения' },
+  { id: 'assassin', name: 'Теневой Клинок', icon: '🗡️', desc: 'Кровотечение и смертельные криты', ult: 'Танец Теней' },
+  { id: 'druid', name: 'Хранитель Леса', icon: '🌿', desc: 'Усиление драконов и регенерация', ult: 'Зов Древней Рощи' }
+];
+
+const SLOTS_LEFT = [
+  { id: 'head', name: 'Шлем', icon: '🪖' },
+  { id: 'shoulders', name: 'Наплечники', icon: '🦺' },
+  { id: 'chest', name: 'Нагрудник', icon: '🥋' },
+  { id: 'gloves', name: 'Перчатки', icon: '🧤' },
+  { id: 'belt', name: 'Пояс', icon: '🎗️' },
+  { id: 'boots', name: 'Сапоги', icon: '👢' }
+];
+const SLOTS_RIGHT = [
+  { id: 'weapon', name: 'Оружие', icon: '⚔️' },
+  { id: 'offhand', name: 'Левая рука', icon: '📖' },
+  { id: 'amulet', name: 'Амулет', icon: '📿' },
+  { id: 'ring1', name: 'Кольцо I', icon: '💍' },
+  { id: 'ring2', name: 'Кольцо II', icon: '💍' },
+  { id: 'relic', name: 'Реликвия', icon: '🏺' }
+];
+const ALL_SLOTS = [...SLOTS_LEFT, ...SLOTS_RIGHT];
+
+const RARITIES = [
+  { id: 1, name: 'Обычный', color: '#d4d4d8', mult: 1.0 },
+  { id: 2, name: 'Редкий', color: '#22c55e', mult: 1.25 },
+  { id: 3, name: 'Зачарованный', color: '#3b82f6', mult: 1.55 },
+  { id: 4, name: 'Мистический', color: '#a855f7', mult: 1.9 },
+  { id: 5, name: 'Легендарный', color: '#f97316', mult: 2.35 },
+  { id: 6, name: 'Божественный', color: '#ef4444', mult: 3.0 },
+  { id: 7, name: 'Сияющий', color: '#10b981', mult: 3.8 }
+];
+
+const BOSS_TIERS = [
+  { tier: 0, name: 'Обычный режим', color: '#e5e7eb', crystalKey: null, crystalName: 'Бесплатно', mult: 1.0, chestKey: 'chest_common', chestName: '⚪ Обычный Сундук Босса' },
+  { tier: 1, name: 'Легендарный режим', color: '#f97316', crystalKey: 'crys_legend', crystalName: '1 🟠 Кристалл Легенд', mult: 1.85, chestKey: 'chest_legend', chestName: '🟠 Легендарный Сундук Босса' },
+  { tier: 2, name: 'Мифический режим', color: '#a855f7', crystalKey: 'crys_mythic', crystalName: '1 🟣 Кристалл Мифов', mult: 3.1, chestKey: 'chest_mythic', chestName: '🟣 Мифический Сундук Босса' },
+  { tier: 3, name: 'Божественный режим', color: '#ef4444', crystalKey: 'crys_divine', crystalName: '1 🔴 Кристалл Божеств', mult: 5.0, chestKey: 'chest_divine', chestName: '🔴 Божественный Сундук Босса' }
+];
+
+const WORLDS = [
+  { id: 1, name: 'Проклятый Тракт', rec: '1–20у', baseLvl: 1, locs: 8, bosses: 3 },
+  { id: 2, name: 'Ледяные Пики', rec: '20–45у', baseLvl: 20, locs: 8, bosses: 3 },
+  { id: 3, name: 'Топи Древних', rec: '45–70у', baseLvl: 45, locs: 8, bosses: 3 },
+  { id: 4, name: 'Пепельные Руины', rec: '70–100у', baseLvl: 70, locs: 8, bosses: 3 },
+  { id: 5, name: 'Багровый Разлом', rec: '100–130у', baseLvl: 100, locs: 8, bosses: 4 },
+  { id: 6, name: 'Цитадель Теней', rec: '130–160у', baseLvl: 130, locs: 8, bosses: 4 },
+  { id: 7, name: 'Хребет Титанов', rec: '160–185у', baseLvl: 160, locs: 8, bosses: 4 },
+  { id: 8, name: 'Алтарь Забвения', rec: '185–210у', baseLvl: 185, locs: 8, bosses: 4 },
+  { id: 9, name: '❇️ Сияющий Предел', rec: '200–250у', baseLvl: 200, locs: 30, bosses: 6 }
+];
+
+let state = {
+  activeClass: 'mage',
+  level: 1,
+  xp: 20,
+  copper: 1250,
+  rubies: 350,
+  meat: 12,
+  energy: 30,
+  od: 0,
+  tempEnh: 0,
+  tempExpires: 0,
+  selectedWorld: 1,
+  customArts: {},
+  equipped: {},
+  inventory: [],
+  resources: {
+    stone_weak: 5,
+    stone_strong: 2,
+    dark_crystal: 2,
+    crys_legend: 1,
+    crys_mythic: 0,
+    crys_divine: 0,
+    chest_common: 1,
+    chest_legend: 0,
+    chest_mythic: 0,
+    chest_divine: 0,
+    chest_radiant: 0,
+    radiant_shard: 0,
+    broken_radiant: 0
+  },
+  eggs: { common: 1, rare: 0, ancient: 0 },
+  dragons: [
+    { id: 'd1', name: 'Огненный Дрейк', elem: '🔥', rarity: 2, lvl: 1, active: true },
+    { id: 'd2', name: 'Ледяной Виверн', elem: '❄️', rarity: 1, lvl: 1, active: true }
+  ],
+  bossProgress: {},
+  orderBook: {
+    meat: { asks: [{ price: 15, qty: 250, seller: 'Охотник_99' }, { price: 18, qty: 500, seller: 'Торговец_Ги' }], bids: [{ price: 12, qty: 100, buyer: 'Драконовод' }] },
+    chest_common: { asks: [{ price: 120, qty: 4, seller: 'СтражСевера' }], bids: [{ price: 90, qty: 2, buyer: 'Скупщик' }] },
+    chest_legend: { asks: [{ price: 450, qty: 2, seller: 'Владыка' }], bids: [{ price: 350, qty: 1, buyer: 'МагОгня' }] },
+    chest_mythic: { asks: [{ price: 1200, qty: 1, seller: 'ТопРейдер' }], bids: [] },
+    crys_legend: { asks: [{ price: 300, qty: 3, seller: 'ФармерБоссов' }], bids: [{ price: 220, qty: 2, buyer: 'Берсерк' }] },
+    crys_mythic: { asks: [{ price: 850, qty: 2, seller: 'Теневой' }], bids: [] },
+    radiant_shard: { asks: [{ price: 500, qty: 15, seller: 'Изумрудный' }], bids: [{ price: 400, qty: 10, buyer: 'Архимаг' }] }
+  },
+  guild: null
+};
+
+CLASSES.forEach(c => { state.equipped[c.id] = {}; });
+
+// Starter weapon
+state.equipped.mage.weapon = {
+  id: 'itm_start', name: 'Посох Ученика', slot: 'weapon', classId: 'mage',
+  rarity: 2, lvl: 1, baseAtk: 18, baseHp: 45, enh: 2
+};
+
+// ===================== HELPERS =====================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function getCurrencyParts() {
+  const gold = Math.floor(state.copper / 10000);
+  const silver = Math.floor((state.copper % 10000) / 100);
+  const copper = state.copper % 100;
+  return { gold, silver, copper };
+}
+
+function getOdEnh() {
+  return Math.floor(state.od / 240);
+}
+
+function getActiveTempEnh() {
+  if (state.tempEnh > 0 && Date.now() < state.tempExpires) return state.tempEnh;
+  state.tempEnh = 0;
+  return 0;
+}
+
+function calcItemStats(item) {
+  if (!item) return { atk: 0, hp: 0, totalEnh: 0 };
+  const odEnh = getOdEnh();
+  const tempEnh = getActiveTempEnh();
+  const totalEnh = item.enh + odEnh + tempEnh;
+  const rarObj = RARITIES.find(r => r.id === item.rarity) || RARITIES[0];
+  const rMult = rarObj.mult;
+  const lvlMult = 1 + (item.lvl - 1) * 0.06;
+  const enhMult = 1 + (item.enh + odEnh) * 0.05 + tempEnh * 0.04;
+  return {
+    atk: Math.round(item.baseAtk * rMult * lvlMult * enhMult),
+    hp: Math.round(item.baseHp * rMult * lvlMult * enhMult),
+    totalEnh
+  };
+}
+
+function calcTotalPower() {
+  const eq = state.equipped[state.activeClass] || {};
+  let atk = 12 + state.level * 3;
+  let hp = 80 + state.level * 18;
+  ALL_SLOTS.forEach(s => {
+    const itm = eq[s.id];
+    if (itm) {
+      const st = calcItemStats(itm);
+      atk += st.atk;
+      hp += st.hp;
+    }
+  });
+  const activeDragons = state.dragons.filter(d => d.active);
+  let dragonPower = 0;
+  activeDragons.forEach(d => {
+    dragonPower += Math.round((25 + d.lvl * 14) * (1 + d.rarity * 0.35));
+  });
+  return { atk, hp, power: atk * 4 + hp + dragonPower };
+}
+
+function getBossState(wId, bIdx) {
+  const key = `${wId}_${bIdx}`;
+  if (!state.bossProgress[key]) {
+    state.bossProgress[key] = { kills: [0, 0, 0, 0], activeTier: 0, cdUntil: 0 };
+  }
+  return state.bossProgress[key];
+}
+
+// ===================== RENDERING =====================
+function renderAll() {
+  const cls = CLASSES.find(c => c.id === state.activeClass);
+  const { gold, silver, copper } = getCurrencyParts();
+  const stats = calcTotalPower();
+
+  document.getElementById('hdr-ava').textContent = cls.icon;
+  document.getElementById('hdr-name').textContent = cls.name;
+  document.getElementById('hdr-lvl').textContent = `Ур. ${state.level}`;
+  document.getElementById('hdr-power').textContent = stats.power.toLocaleString('ru-RU');
+  const xpNeed = Math.round(100 * Math.pow(state.level, 1.5));
+  document.getElementById('hdr-xp-bar').style.width = `${Math.min(100, Math.round((state.xp / xpNeed) * 100))}%`;
+
+  document.getElementById('cur-gold').textContent = gold;
+  document.getElementById('cur-silver').textContent = silver;
+  document.getElementById('cur-copper').textContent = copper;
+  document.getElementById('cur-meat').textContent = state.meat;
+  document.getElementById('cur-rubies').textContent = state.rubies;
+
+  renderMannequin();
+  renderDragons();
+  renderCamp();
+  renderAchievements();
+  renderWorlds();
+  renderInventory();
+  renderForge();
+  renderOrderBook();
+  renderRadiantShop();
+  renderGuild();
+}
+
+function renderMannequin() {
+  const cls = CLASSES.find(c => c.id === state.activeClass);
+  const eq = state.equipped[state.activeClass] || {};
+  const tempEnh = getActiveTempEnh();
+  const odEnh = getOdEnh();
+
+  document.getElementById('mq-class-name').textContent = cls.name;
+  document.getElementById('mq-class-desc').textContent = cls.desc;
+
+  const pill = document.getElementById('temp-buff-pill');
+  if (tempEnh > 0) {
+    const hrsLeft = Math.max(1, Math.round((state.tempExpires - Date.now()) / 3600000));
+    pill.textContent = `⚡ Сет +${tempEnh} (${hrsLeft}ч)`;
+    pill.style.borderColor = '#f59e0b';
+  } else {
+    pill.textContent = `⚡ Сет +0 (Не активен)`;
+    pill.style.borderColor = '#594026';
+  }
+
+  // Render 6 left and 6 right slots
+  const renderCol = (slots, containerId) => {
+    const box = document.getElementById(containerId);
+    box.innerHTML = '';
+    slots.forEach(s => {
+      const itm = eq[s.id];
+      const div = document.createElement('div');
+      div.className = 'equip-slot';
+      if (itm) {
+        const rar = RARITIES.find(r => r.id === itm.rarity) || RARITIES[0];
+        const st = calcItemStats(itm);
+        div.style.borderColor = rar.color;
+        div.innerHTML = `
+          ${st.totalEnh > 0 ? `<div class="enh-badge ${tempEnh > 0 ? 'temp-glow' : ''}">+${st.totalEnh}</div>` : ''}
+          <span class="item-icon">${s.icon}</span>
+          <span class="item-lvl">${itm.lvl}у</span>
+        `;
+        div.onclick = () => openItemModal(itm, true);
+      } else {
+        div.innerHTML = `<span class="slot-placeholder">${s.icon}</span>`;
+        div.onclick = () => toast(`Слот «${s.name}» пуст — наденьте вещь из сумки`);
+      }
+      box.appendChild(div);
+    });
+  };
+  renderCol(SLOTS_LEFT, 'slots-left');
+  renderCol(SLOTS_RIGHT, 'slots-right');
+
+  // Visual Art in Arch (key: {class}_{chestTier})
+  const chestTier = eq.chest ? eq.chest.rarity : 0;
+  const artKey = `${state.activeClass}_${chestTier}`;
+  document.getElementById('art-key-label').textContent = `${artKey}.webp`;
+  const visContainer = document.getElementById('hero-visual-container');
+
+  if (state.customArts[artKey]) {
+    visContainer.innerHTML = `<img src="${state.customArts[artKey]}" class="hero-art-img" alt="${artKey}">`;
+  } else {
+    // Show visible class silhouette immediately + try loading local assets/heroes/{artKey}.webp on top if present
+    visContainer.innerHTML = `
+      <div class="hero-silhouette" id="fallback-sil-${artKey}">
+        <div class="hero-silhouette-icon">${cls.icon}</div>
+        <div class="hero-silhouette-hint">Нажмите «Загрузить арт»<br>для ${artKey}.webp</div>
+      </div>
+      <img src="assets/heroes/${artKey}.webp" class="hero-art-img" style="display:none;"
+           onload="this.style.display='block'; document.getElementById('fallback-sil-${artKey}').style.display='none';">
+    `;
+  }
+
+  const stats = calcTotalPower();
+  document.getElementById('stat-od').textContent = state.od;
+  document.getElementById('stat-power').textContent = stats.power.toLocaleString('ru-RU');
+  document.getElementById('stat-atk').textContent = stats.atk.toLocaleString('ru-RU');
+  document.getElementById('stat-hp').textContent = stats.hp.toLocaleString('ru-RU');
+  document.getElementById('stat-dragons').textContent = `${state.dragons.filter(d => d.active).length} / 4`;
+  document.getElementById('stat-od-enh').textContent = `+${odEnh} ур. (+${odEnh * 5}%)`;
+  document.getElementById('stat-temp-enh').textContent = tempEnh > 0 ? `+${tempEnh} ур. (+${tempEnh * 4}%)` : 'Не активен';
+}
+
+function handleArtUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const eq = state.equipped[state.activeClass] || {};
+  const chestTier = eq.chest ? eq.chest.rarity : 0;
+  const artKey = `${state.activeClass}_${chestTier}`;
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.customArts[artKey] = e.target.result;
+    renderMannequin();
+    toast(`Арт загружен для образа ${artKey}.webp!`);
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===================== DRAGONS & MEAT =====================
+function renderDragons() {
+  document.getElementById('egg-common').textContent = state.eggs.common;
+  document.getElementById('egg-rare').textContent = state.eggs.rare;
+  document.getElementById('egg-ancient').textContent = state.eggs.ancient;
+  document.getElementById('dragon-meat-cnt').textContent = state.meat;
+
+  const activeBox = document.getElementById('active-dragons-grid');
+  activeBox.innerHTML = '';
+  const active = state.dragons.filter(d => d.active);
+  for (let i = 0; i < 4; i++) {
+    const d = active[i];
+    const slot = document.createElement('div');
+    slot.className = 'dragon-slot';
+    if (d) {
+      const rar = RARITIES.find(r => r.id === d.rarity) || RARITIES[0];
+      slot.style.borderColor = rar.color;
+      slot.innerHTML = `
+        <div style="font-size:24px;">🐉${d.elem}</div>
+        <div style="font-size:10px; font-weight:bold; color:${rar.color};">${d.name}</div>
+        <div style="font-size:10px; color:#fde68a;">Ур. ${d.lvl}</div>
+        <button class="btn-gold" style="padding:2px 6px; font-size:9px; margin-top:4px;" onclick="event.stopPropagation(); feedDragon('${d.id}')">🥩 +Ур (${10 + d.lvl * 3})</button>
+      `;
+      slot.onclick = () => { d.active = false; renderAll(); toast(`${d.name} убран в питомник`); };
+    } else {
+      slot.innerHTML = `<div style="font-size:20px; opacity:0.3; padding:14px 0;">➕</div><div style="font-size:9px; color:var(--text-muted);">Слот ${i + 1}</div>`;
+    }
+    activeBox.appendChild(slot);
+  }
+
+  const rosterBox = document.getElementById('dragon-roster-list');
+  rosterBox.innerHTML = '';
+  state.dragons.forEach(d => {
+    const rar = RARITIES.find(r => r.id === d.rarity) || RARITIES[0];
+    const meatCost = 10 + d.lvl * 3;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#17100a; border:1px solid #4d3722; padding:6px 8px; border-radius:6px;';
+    row.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:bold; color:${rar.color};">🐉${d.elem} ${d.name} (Ур. ${d.lvl})</div>
+        <div style="font-size:10px; color:var(--text-muted);">${rar.name} • ${d.active ? 'В боевом строю' : 'В резерве'}</div>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button class="btn-dark" onclick="feedDragon('${d.id}')">🥩 ${meatCost}</button>
+        ${!d.active ? `<button class="btn-gold" onclick="deployDragon('${d.id}')">В строй</button>` : ''}
+      </div>
+    `;
+    rosterBox.appendChild(row);
+  });
+}
+
+function hatchEgg(type) {
+  if (state.eggs[type] <= 0) return toast('Нет яиц этого типа!');
+  state.eggs[type]--;
+  const elems = ['🔥', '❄️', '🌿', '⚡'];
+  const names = { '🔥': 'Огненный Дрейк', '❄️': 'Ледяной Виверн', '🌿': 'Лесной Дракон', '⚡': 'Грозовой Василиск' };
+  const el = elems[Math.floor(Math.random() * elems.length)];
+  let r = 1;
+  const roll = Math.random() * 100;
+  if (type === 'common') r = roll < 2 ? 4 : (roll < 12 ? 3 : (roll < 40 ? 2 : 1));
+  if (type === 'rare') r = roll < 10 ? 4 : (roll < 35 ? 3 : 2);
+  if (type === 'ancient') r = roll < 15 ? 5 : (roll < 48 ? 4 : 3);
+
+  const newDragon = { id: 'd_' + Date.now(), name: names[el], elem: el, rarity: r, lvl: 1, active: state.dragons.filter(d => d.active).length < 4 };
+  state.dragons.push(newDragon);
+  renderAll();
+  toast(`Вылупился: ${newDragon.name} (${RARITIES.find(x => x.id === r).name})!`);
+}
+
+function feedDragon(id) {
+  const d = state.dragons.find(x => x.id === id);
+  if (!d) return;
+  const cost = 10 + d.lvl * 3;
+  if (state.meat < cost) return toast(`Не хватает 🥩 Мяса (нужно ${cost} шт.)!`);
+  state.meat -= cost;
+  d.lvl++;
+  renderAll();
+  toast(`${d.name} достиг ${d.lvl} уровня!`);
+}
+
+function deployDragon(id) {
+  if (state.dragons.filter(d => d.active).length >= 4) return toast('В строю уже максимум 4 дракона!');
+  const d = state.dragons.find(x => x.id === id);
+  if (d) { d.active = true; renderAll(); }
+}
+
+// ===================== 9 WORLDS & BOSS AWAKENING =====================
+function renderWorlds() {
+  document.getElementById('world-energy').textContent = `${state.energy}/30`;
+  const sel = document.getElementById('world-selector');
+  sel.innerHTML = '';
+  WORLDS.forEach(w => {
+    const b = document.createElement('button');
+    b.className = `world-pill ${state.selectedWorld === w.id ? 'active' : ''}`;
+    b.textContent = `Мир ${w.id}`;
+    b.onclick = () => { state.selectedWorld = w.id; renderWorlds(); };
+    sel.appendChild(b);
+  });
+
+  const w = WORLDS.find(x => x.id === state.selectedWorld);
+  document.getElementById('world-info-banner').innerHTML = `
+    <b style="color:#fde68a;">${w.id}. ${w.name}</b> • Рек. уровень: <b>${w.rec}</b><br>
+    ${w.id === 9 ? '❇️ Особый мир (30 локаций): Сияющие Осколки (5%) и Сломанные Сияющие доспехи падают отдельно от сундуков!' : 'С Боссов падают Сундуки их ранга + Кристаллы пробуждения следующей ступени.'}
+  `;
+
+  // Bosses
+  const bList = document.getElementById('bosses-list');
+  bList.innerHTML = '';
+  for (let i = 1; i <= w.bosses; i++) {
+    const bs = getBossState(w.id, i);
+    const recLvl = w.baseLvl + (i - 1) * 5;
+    let unlockedModes = ['Обычный'];
+    if (bs.kills[0] > 0) unlockedModes.push('🟠 Лег');
+    if (bs.kills[1] > 0) unlockedModes.push('🟣 Миф');
+    if (bs.kills[2] > 0) unlockedModes.push('🔴 Бож');
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#17100a; border:1px solid #594026; border-radius:6px; padding:8px; display:flex; justify-content:space-between; align-items:center; gap:6px;';
+    card.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:bold; color:#fde68a;">👑 Босс ${w.id}-${i} <span class="lvl-badge">Рек. ${recLvl}у+</span></div>
+        <div style="font-size:11px; color:#d6c5ae; margin-top:2px;">Доступны: <b>${unlockedModes.join(' • ')}</b></div>
+        <div style="font-size:10px; color:var(--text-muted);">Побед: Обыч(${bs.kills[0]}) • Лег(${bs.kills[1]}) • Миф(${bs.kills[2]}) • Бож(${bs.kills[3]})</div>
+      </div>
+      <button class="btn-crimson" style="white-space:nowrap; padding:8px 10px;" onclick="openBossModal(${w.id}, ${i})">⚔️ Атаковать</button>
+    `;
+    bList.appendChild(card);
+  }
+
+  // Locations
+  const lList = document.getElementById('locations-list');
+  lList.innerHTML = '';
+  for (let i = 1; i <= w.locs; i++) {
+    const recLvl = w.baseLvl + i - 1;
+    const row = document.createElement('div');
+    row.style.cssText = 'background:#17100a; border:1px solid #3c2a19; border-radius:6px; padding:6px 8px; display:flex; justify-content:space-between; align-items:center;';
+    row.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:bold;">Локация ${w.id}-${i} <span class="lvl-badge">Рек. ${recLvl}у</span></div>
+        <div style="font-size:10px; color:var(--text-muted);">4–5 пачек • Шанс 🥩 Мяса 10% ${w.id === 9 ? '• Сломанный Сияющий доспех' : ''}</div>
+      </div>
+      <button class="btn-dark" onclick="startBattle('loc', ${w.id}, ${i})">⚔️ В бой</button>
+    `;
+    lList.appendChild(row);
+  }
+}
+
+function openBossModal(wId, bIdx) {
+  const w = WORLDS.find(x => x.id === wId);
+  const bs = getBossState(wId, bIdx);
+  document.getElementById('mb-title').textContent = `👑 Босс ${wId}-${bIdx} — Выбор режима`;
+  const container = document.getElementById('mb-tiers-container');
+  container.innerHTML = '';
+
+  BOSS_TIERS.forEach(t => {
+    const unlocked = t.tier === 0 || bs.kills[t.tier - 1] > 0;
+    const hasCrystal = !t.crystalKey || (state.resources[t.crystalKey] || 0) >= 1;
+    const recLvl = w.baseLvl + (bIdx - 1) * 5 + t.tier * 8;
+    const dropLabel = wId === 9 ? `❇️ Сияющий Сундук + ${t.chestName}` : t.chestName;
+
+    const div = document.createElement('div');
+    div.className = `boss-tier-card ${unlocked ? '' : 'locked'}`;
+    const lockReason = `🔒 Сначала победите: ${BOSS_TIERS[t.tier - 1]?.name || ''}`;
+
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="color:${t.color}; font-size:13px;">${unlocked ? '' : '🔒 '}${t.name} (×${t.mult})</b>
+        <span class="lvl-badge">Рек. ${recLvl}у • Побед: ${bs.kills[t.tier]}</span>
+      </div>
+      <div style="font-size:11px; color:#d6c5ae; margin:4px 0;">Награда: <b>${dropLabel}</b></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:6px;">
+        <span style="font-size:11px; color:${unlocked ? '#fde68a' : '#fca5a5'};">
+          ${unlocked ? `Вход: <b>${t.crystalName}</b> ${t.crystalKey ? `(есть: ${state.resources[t.crystalKey] || 0})` : ''}` : lockReason}
+        </span>
+        <button class="btn-crimson" ${(!unlocked || !hasCrystal) ? 'disabled' : ''} onclick="attackBossTier(${wId}, ${bIdx}, ${t.tier})">
+          🔥 В бой
+        </button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  document.getElementById('modal-boss').classList.add('open');
+}
+
+function attackBossTier(wId, bIdx, targetTier) {
+  const bs = getBossState(wId, bIdx);
+  const t = BOSS_TIERS[targetTier];
+  if (targetTier > 0 && bs.kills[targetTier - 1] <= 0) {
+    return toast('Этот режим ещё закрыт!');
+  }
+  if (state.energy <= 0) {
+    return toast('Недостаточно энергии!');
+  }
+  if (t.crystalKey) {
+    if ((state.resources[t.crystalKey] || 0) < 1) {
+      return toast(`Нужен ${t.crystalName}!`);
+    }
+    state.resources[t.crystalKey]--;
+  }
+  closeModal('modal-boss');
+  renderAll();
+  startBattle('boss', wId, bIdx, targetTier);
+}
+
+// ===================== 2D BATTLE ENGINE =====================
+let currentBattle = null;
+
+function startBattle(type, wId, idx, bossTier = 0) {
+  if (state.energy <= 0) return toast('Недостаточно энергии!');
+  state.energy--;
+  currentBattle = {
+    type, wId, idx,
+    tier: type === 'boss' ? bossTier : 0,
+    wave: 1,
+    maxWaves: type === 'boss' ? 6 : 4,
+    mana: 40
+  };
+  document.getElementById('bt-title').textContent = type === 'boss'
+    ? `👑 Штурм: Босс ${wId}-${idx} (${BOSS_TIERS[currentBattle.tier].name})`
+    : `⚔️ Поход: Локация ${wId}-${idx}`;
+  document.getElementById('modal-battle').classList.add('open');
+  runBattleStep();
+}
+
+function runBattleStep() {
+  if (!currentBattle) return;
+  const b = currentBattle;
+  document.getElementById('bt-wave').textContent = `Волна ${b.wave}/${b.maxWaves}`;
+  const isBossWave = b.type === 'boss' && b.wave === b.maxWaves;
+  document.getElementById('bt-log').textContent = isBossWave
+    ? `🔥 Босс вышел на арену! Драконы атакуют переднюю линию, Повелитель копит ману (${b.mana}/100).`
+    : `⚔️ Отряд сражается с пачкой врагов #${b.wave}... Мана Повелителя: ${b.mana}/100`;
+
+  drawBattleCanvas(b, isBossWave);
+}
+
+function drawBattleCanvas(b, isBossWave) {
+  const cvs = document.getElementById('battle-canvas');
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 190);
+  grad.addColorStop(0, '#1f160f');
+  grad.addColorStop(1, '#0d0805');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 380, 190);
+
+  ctx.strokeStyle = '#5c4024';
+  ctx.beginPath(); ctx.moveTo(0, 152); ctx.lineTo(380, 152); ctx.stroke();
+
+  ctx.font = '32px serif';
+  ctx.fillText('🧙‍♂️', 24, 142);
+  ctx.font = '18px serif';
+  ctx.fillText('🦅', 22, 92);
+
+  const activeDragons = state.dragons.filter(d => d.active);
+  activeDragons.forEach((d, idx) => {
+    ctx.font = '26px serif';
+    ctx.fillText('🐉', 85 + (idx % 2) * 32, 118 + Math.floor(idx / 2) * 28);
+  });
+
+  ctx.font = isBossWave ? '48px serif' : '28px serif';
+  ctx.fillText(isBossWave ? '👹' : '💀', 275, isBossWave ? 145 : 138);
+  if (!isBossWave) {
+    ctx.fillText('🐺', 318, 142);
+  }
+}
+
+function castHeroUlt() {
+  if (!currentBattle) return;
+  if (currentBattle.mana < 100) {
+    currentBattle.mana = Math.min(100, currentBattle.mana + 35);
+    if (currentBattle.wave < currentBattle.maxWaves) currentBattle.wave++;
+    else return finishBattleInstant();
+    runBattleStep();
+    return;
+  }
+  currentBattle.mana = 0;
+  toast('🔥 Ульта Повелителя сокрушила волну!');
+  finishBattleInstant();
+}
+
+function finishBattleInstant() {
+  if (!currentBattle) return;
+  const b = currentBattle;
+  closeModal('modal-battle');
+  currentBattle = null;
+
+  const w = WORLDS.find(x => x.id === b.wId);
+  const xpGain = Math.round(45 * w.id * (1 + b.tier * 0.6));
+  const copperGain = Math.round(60 * w.id * (1 + b.tier * 0.5));
+  state.xp += xpGain;
+  state.copper += copperGain;
+  state.od += b.type === 'boss' ? 15 : 3;
+
+  let xpNeed = Math.round(100 * Math.pow(state.level, 1.5));
+  while (state.xp >= xpNeed) {
+    state.xp -= xpNeed;
+    state.level++;
+    xpNeed = Math.round(100 * Math.pow(state.level, 1.5));
+  }
+
+  let lootLog = `+${xpGain} XP, +${copperGain} 🟤`;
+
+  if (b.type === 'loc') {
+    if (Math.random() < 0.25) {
+      const m = 1 + Math.floor(Math.random() * 3);
+      state.meat += m;
+      lootLog += `, +${m} 🥩 Мяса`;
+    }
+    if (w.id === 9 && Math.random() < 0.12) {
+      state.resources.broken_radiant++;
+      lootLog += `, +1 Сломанный Сияющий доспех`;
+    }
+  } else {
+    const bs = getBossState(b.wId, b.idx);
+    bs.kills[b.tier]++;
+
+    if (w.id === 9) {
+      state.resources.chest_radiant++;
+      lootLog += `, +1 ❇️ Сияющий Сундук Предела`;
+      if (Math.random() < 0.15) {
+        state.resources.radiant_shard++;
+        lootLog += `, +1 ❇️ Сияющий Осколок!`;
+      }
+    } else {
+      const tObj = BOSS_TIERS[b.tier];
+      state.resources[tObj.chestKey]++;
+      lootLog += `, +1 ${tObj.chestName}`;
+    }
+
+    if (b.tier === 0 && Math.random() < 0.25) {
+      state.resources.crys_legend++;
+      lootLog += `, +1 🟠 Кристалл Легенд!`;
+    } else if (b.tier === 1 && Math.random() < 0.25) {
+      state.resources.crys_mythic++;
+      lootLog += `, +1 🟣 Кристалл Мифов!`;
+    } else if (b.tier === 2 && Math.random() < 0.25) {
+      state.resources.crys_divine++;
+      lootLog += `, +1 🔴 Кристалл Божеств!`;
+    }
+  }
+
+  renderAll();
+  toast(`Победа! ${lootLog}`);
+}
+
+// ===================== INVENTORY, CHESTS & FORGE =====================
+function renderInventory() {
+  const grid = document.getElementById('inventory-grid');
+  grid.innerHTML = '';
+
+  const stackables = [
+    { key: 'chest_common', name: '⚪ Обычный Сундук Босса', icon: '📦', desc: 'Рандомные вещи ур. Героя ±5, камни заточки, Мясо и Обычное яйцо.', isChest: true },
+    { key: 'chest_legend', name: '🟠 Легендарный Сундук Босса', icon: '🎁', desc: 'Повышенный шанс Легендарных вещей, Редкое яйцо и Мясо.', isChest: true },
+    { key: 'chest_mythic', name: '🟣 Мифический Сундук Босса', icon: '🧰', desc: 'Высокие камни, шанс Божественных вещей и Древнее яйцо.', isChest: true },
+    { key: 'chest_divine', name: '🔴 Божественный Сундук Босса', icon: '👑', desc: 'Максимальный шанс Божественного сета (100–220у) и красных камней.', isChest: true },
+    { key: 'chest_radiant', name: '❇️ Сияющий Сундук Предела', icon: '💠', desc: 'Сундук 9-го мира: рандомные вещи 200–250у (Миф/Лег/Бож) и заточки.', isChest: true },
+    { key: 'crys_legend', name: '🟠 Кристалл Легенд', icon: '🔶', desc: 'Пробуждает Обычного Босса в Легендарного (1 шт.).' },
+    { key: 'crys_mythic', name: '🟣 Кристалл Мифов', icon: '🔮', desc: 'Пробуждает Легендарного Босса в Мифического (1 шт.).' },
+    { key: 'crys_divine', name: '🔴 Кристалл Божеств', icon: '♦️', desc: 'Пробуждает Мифического Босса в Божественного (1 шт.).' },
+    { key: 'dark_crystal', name: '🌑 Тёмный Кристалл', icon: '🌑', desc: 'Временная заточка всего сета на +24ч (до +25 ур.).' },
+    { key: 'stone_weak', name: '🔹 Осколок Души', icon: '🔹', desc: 'Постоянная заточка надетой вещи.' },
+    { key: 'radiant_shard', name: '❇️ Сияющий Осколок', icon: '❇️', desc: 'Валюта Сияющего обменника 9-го мира.' },
+    { key: 'broken_radiant', name: '💔 Сломанный Сияющий доспех', icon: '🛡️', desc: 'Разбирается на 1–5 Сияющих Осколков!', isBroken: true }
+  ];
+
+  stackables.forEach(st => {
+    const qty = state.resources[st.key] || 0;
+    if (qty <= 0) return;
+    const cell = document.createElement('div');
+    cell.className = 'inv-cell';
+    cell.innerHTML = `<span style="font-size:22px;">${st.icon}</span><span class="inv-qty">${qty}</span>`;
+    cell.onclick = () => openStackModal(st, qty);
+    grid.appendChild(cell);
+  });
+
+  state.inventory.forEach(itm => {
+    const rar = RARITIES.find(r => r.id === itm.rarity) || RARITIES[0];
+    const slotObj = ALL_SLOTS.find(s => s.id === itm.slot);
+    const cell = document.createElement('div');
+    cell.className = 'inv-cell';
+    cell.style.borderColor = rar.color;
+    cell.innerHTML = `<span style="font-size:22px;">${slotObj.icon}</span><span class="inv-lvl">${itm.lvl}у</span>`;
+    cell.onclick = () => openItemModal(itm, false);
+    grid.appendChild(cell);
+  });
+}
+
+function openStackModal(st, qty) {
+  document.getElementById('mi-title').textContent = `${st.name} (${qty} шт.)`;
+  let extraBtn = '';
+  if (st.isChest) {
+    extraBtn = `<button class="btn-gold" style="width:100%; margin-top:8px;" onclick="openBossChest('${st.key}')">🔓 Открыть Сундук</button>`;
+  } else if (st.isBroken) {
+    extraBtn = `<button class="btn-gold" style="width:100%; margin-top:8px;" onclick="salvageBrokenRadiant()">🔨 Разобрать на 1–5 Сияющих Осколков</button>`;
+  }
+  document.getElementById('mi-body').innerHTML = `
+    <p style="margin-bottom:8px;">${st.desc}</p>
+    ${extraBtn}
+  `;
+  document.getElementById('modal-item').classList.add('open');
+}
+
+function openBossChest(chestKey) {
+  if ((state.resources[chestKey] || 0) <= 0) return;
+  state.resources[chestKey]--;
+  closeModal('modal-item');
+
+  const minL = Math.max(1, state.level - 5);
+  const maxL = Math.min(250, state.level + 5);
+  const itemLvl = minL + Math.floor(Math.random() * (maxL - minL + 1));
+  const slotObj = ALL_SLOTS[Math.floor(Math.random() * ALL_SLOTS.length)];
+  const targetClass = Math.random() < 0.45 ? state.activeClass : CLASSES[Math.floor(Math.random() * CLASSES.length)].id;
+
+  let rarity = 2;
+  if (chestKey === 'chest_common') rarity = Math.random() < 0.35 ? 3 : 2;
+  if (chestKey === 'chest_legend') rarity = Math.random() < 0.45 ? 5 : 4;
+  if (chestKey === 'chest_mythic') rarity = Math.random() < 0.25 ? 6 : 5;
+  if (chestKey === 'chest_divine') rarity = 6;
+  if (chestKey === 'chest_radiant') rarity = 3 + Math.floor(Math.random() * 4);
+
+  const rarObj = RARITIES.find(r => r.id === rarity);
+  const newItem = {
+    id: 'itm_' + Date.now(),
+    name: `${rarObj.name} ${slotObj.name}`,
+    slot: slotObj.id,
+    classId: targetClass,
+    rarity,
+    lvl: itemLvl,
+    baseAtk: 14 + Math.floor(Math.random() * 10),
+    baseHp: 35 + Math.floor(Math.random() * 25),
+    enh: 0
+  };
+  state.inventory.push(newItem);
+  const meatDrop = 5 + Math.floor(Math.random() * 12);
+  state.meat += meatDrop;
+  state.resources.stone_weak += 2;
+
+  renderAll();
+  toast(`Из сундука: ${newItem.name} (${itemLvl}у, ${CLASSES.find(c => c.id === targetClass).name}) + ${meatDrop} 🥩 Мяса!`);
+}
+
+function salvageBrokenRadiant() {
+  if (state.resources.broken_radiant <= 0) return;
+  state.resources.broken_radiant--;
+  const shards = 1 + Math.floor(Math.random() * 5);
+  state.resources.radiant_shard += shards;
+  closeModal('modal-item');
+  renderAll();
+  toast(`Разобрано! Получено +${shards} ❇️ Сияющих Осколков!`);
+}
+
+function openItemModal(itm, isEquipped) {
+  const rar = RARITIES.find(r => r.id === itm.rarity) || RARITIES[0];
+  const cls = CLASSES.find(c => c.id === itm.classId);
+  const st = calcItemStats(itm);
+  document.getElementById('mi-title').innerHTML = `<span style="color:#78350f;">${itm.name} (${itm.lvl}у)</span>`;
+  document.getElementById('mi-body').innerHTML = `
+    <div style="margin-bottom:6px;">Ранг: <b>${rar.name}</b> • Класс: <b>${cls.name}</b></div>
+    <div style="background:rgba(0,0,0,0.06); padding:6px; border-radius:6px; margin-bottom:8px;">
+      <div>Атака: <b>+${st.atk}</b> (Заточка вещи +${itm.enh}, ОД +${getOdEnh()}, Врем. +${getActiveTempEnh()})</div>
+      <div>Здоровье: <b>+${st.hp}</b></div>
+    </div>
+    ${isEquipped
+      ? `<button class="btn-dark" style="width:100%;" onclick="unequipItem('${itm.slot}')">Снять в сумку</button>`
+      : `<button class="btn-gold" style="width:100%;" onclick="equipItem('${itm.id}')">Надеть на героя</button>`
+    }
+  `;
+  document.getElementById('modal-item').classList.add('open');
+}
+
+function equipItem(itemId) {
+  const idx = state.inventory.findIndex(x => x.id === itemId);
+  if (idx === -1) return;
+  const itm = state.inventory[idx];
+  if (itm.classId !== state.activeClass) {
+    return toast(`Эта вещь для класса: ${CLASSES.find(c => c.id === itm.classId).name}!`);
+  }
+  if (state.level < itm.lvl) {
+    return toast(`Нужен ${itm.lvl} уровень героя!`);
+  }
+  const old = state.equipped[state.activeClass][itm.slot];
+  state.equipped[state.activeClass][itm.slot] = itm;
+  state.inventory.splice(idx, 1);
+  if (old) state.inventory.push(old);
+  closeModal('modal-item');
+  renderAll();
+  toast(`Надето: ${itm.name}!`);
+}
+
+function unequipItem(slotId) {
+  const itm = state.equipped[state.activeClass][slotId];
+  if (!itm) return;
+  delete state.equipped[state.activeClass][slotId];
+  state.inventory.push(itm);
+  closeModal('modal-item');
+  renderAll();
+  toast('Вещь снята в сумку');
+}
+
+function sellJunkItems() {
+  const before = state.inventory.length;
+  state.inventory = state.inventory.filter(x => x.rarity > 1);
+  const sold = before - state.inventory.length;
+  state.copper += sold * 40;
+  renderAll();
+  toast(`Продано обычных вещей: ${sold} шт. (+${sold * 40} 🟤)`);
+}
+
+function renderForge() {
+  document.getElementById('forge-temp-lvl').textContent = getActiveTempEnh();
+  document.getElementById('forge-dark-cnt').textContent = state.resources.dark_crystal;
+
+  const list = document.getElementById('forge-equipped-list');
+  list.innerHTML = '';
+  const eq = state.equipped[state.activeClass] || {};
+  let count = 0;
+  ALL_SLOTS.forEach(s => {
+    const itm = eq[s.id];
+    if (!itm) return;
+    count++;
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#17100a; border:1px solid #4d3722; padding:6px 8px; border-radius:6px;';
+    row.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:bold;">${s.icon} ${itm.name} (+${itm.enh})</div>
+        <div style="font-size:10px; color:var(--text-muted);">Итоговый бонус на слоте: +${calcItemStats(itm).totalEnh}</div>
+      </div>
+      <button class="btn-gold" onclick="enhanceEquippedItem('${s.id}')">🔹 +1 (1 осколок)</button>
+    `;
+    list.appendChild(row);
+  });
+  if (count === 0) {
+    list.innerHTML = '<div style="font-size:11px; color:var(--text-muted);">Наденьте хотя бы одну вещь, чтобы точить её в кузнице.</div>';
+  }
+}
+
+function useDarkCrystal() {
+  if (state.resources.dark_crystal <= 0) return toast('Нет Тёмных Кристаллов!');
+  if (state.tempEnh >= 25) return toast('Достигнут максимум +25!');
+  state.resources.dark_crystal--;
+  state.tempEnh++;
+  const maxExpire = Date.now() + 5 * 24 * 3600000;
+  state.tempExpires = Math.min(maxExpire, Math.max(Date.now(), state.tempExpires) + 24 * 3600000);
+  renderAll();
+  toast(`Временная заточка сета повышена до +${state.tempEnh}!`);
+}
+
+function expireDarkCrystal() {
+  state.tempEnh = 0;
+  state.tempExpires = 0;
+  renderAll();
+  toast('Временная заточка сброшена до +0');
+}
+
+function enhanceEquippedItem(slotId) {
+  const itm = state.equipped[state.activeClass][slotId];
+  if (!itm) return;
+  if (state.resources.stone_weak <= 0) return toast('Недостаточно 🔹 Осколков Души!');
+  state.resources.stone_weak--;
+  itm.enh++;
+  renderAll();
+  toast(`${itm.name} заточен на +${itm.enh}!`);
+}
+
+// ===================== ORDER BOOK EXCHANGE =====================
+function renderOrderBook() {
+  const sel = document.getElementById('ex-item-select');
+  sel.options[0].text = `🥩 Мясо для Драконов (в наличии: ${state.meat})`;
+  const key = sel.value;
+  const book = state.orderBook[key];
+  const box = document.getElementById('orderbook-lists');
+
+  const asksHtml = book.asks.sort((a, b) => a.price - b.price).map(a =>
+    `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #2c1e14;">
+      <span style="color:#fca5a5;">${a.price} ⚪</span><span>${a.qty} шт.</span>
+    </div>`
+  ).join('') || '<div style="color:var(--text-muted);">Нет продавцов</div>';
+
+  const bidsHtml = book.bids.sort((a, b) => b.price - a.price).map(b =>
+    `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid #2c1e14;">
+      <span style="color:#86efac;">${b.price} ⚪</span><span>${b.qty} шт.</span>
+    </div>`
+  ).join('') || '<div style="color:var(--text-muted);">Нет заявок</div>';
+
+  box.innerHTML = `
+    <div style="background:#17100a; padding:6px; border-radius:6px; border:1px solid #4d3722;">
+      <div style="font-weight:bold; color:#fca5a5; margin-bottom:4px;">Продажа (Asks)</div>${asksHtml}
+    </div>
+    <div style="background:#17100a; padding:6px; border-radius:6px; border:1px solid #4d3722;">
+      <div style="font-weight:bold; color:#86efac; margin-bottom:4px;">Покупка (Bids)</div>${bidsHtml}
+    </div>
+  `;
+}
+
+function getStockCount(key) {
+  return key === 'meat' ? state.meat : (state.resources[key] || 0);
+}
+function addStockCount(key, delta) {
+  if (key === 'meat') state.meat += delta;
+  else state.resources[key] = (state.resources[key] || 0) + delta;
+}
+
+function placeExchangeOrder(side) {
+  const key = document.getElementById('ex-item-select').value;
+  const book = state.orderBook[key];
+
+  if (side === 'sell') {
+    let qty = parseInt(document.getElementById('ex-sell-qty').value, 10);
+    const price = parseInt(document.getElementById('ex-sell-price').value, 10);
+    if (!qty || qty <= 0 || !price || price <= 0) return toast('Укажите корректное количество и цену!');
+    if (getStockCount(key) < qty) return toast('Недостаточно товара в наличии!');
+
+    addStockCount(key, -qty);
+    let earnedSilver = 0;
+    book.bids.sort((a, b) => b.price - a.price);
+    for (let i = 0; i < book.bids.length && qty > 0; i++) {
+      const bid = book.bids[i];
+      if (bid.price >= price) {
+        const traded = Math.min(qty, bid.qty);
+        qty -= traded;
+        bid.qty -= traded;
+        earnedSilver += traded * bid.price;
+      }
+    }
+    book.bids = book.bids.filter(b => b.qty > 0);
+    if (earnedSilver > 0) {
+      state.copper += earnedSilver * 100;
+      toast(`Авто-сделка! Продано сразу на ${earnedSilver} ⚪ Серебра!`);
+    }
+    if (qty > 0) {
+      book.asks.push({ price, qty, seller: 'Вы' });
+      if (earnedSilver === 0) toast(`Лот выставлен в стакан: ${qty} шт. по ${price} ⚪`);
+    }
+  } else {
+    let qty = parseInt(document.getElementById('ex-buy-qty').value, 10);
+    const maxPrice = parseInt(document.getElementById('ex-buy-price').value, 10);
+    if (!qty || qty <= 0 || !maxPrice || maxPrice <= 0) return toast('Укажите корректное количество и цену!');
+    const totalCostCopper = qty * maxPrice * 100;
+    if (state.copper < totalCostCopper) return toast(`Не хватает монет! Нужно ${qty * maxPrice} ⚪ Серебра.`);
+
+    state.copper -= totalCostCopper;
+    let boughtQty = 0;
+    let spentSilver = 0;
+
+    book.asks.sort((a, b) => a.price - b.price);
+    for (let i = 0; i < book.asks.length && qty > 0; i++) {
+      const ask = book.asks[i];
+      if (ask.price <= maxPrice) {
+        const traded = Math.min(qty, ask.qty);
+        qty -= traded;
+        ask.qty -= traded;
+        boughtQty += traded;
+        spentSilver += traded * ask.price;
+      }
+    }
+    book.asks = book.asks.filter(a => a.qty > 0);
+
+    if (boughtQty > 0) {
+      addStockCount(key, boughtQty);
+      const savedSilver = (boughtQty * maxPrice) - spentSilver;
+      state.copper += savedSilver * 100;
+      toast(`Биржа: куплено ${boughtQty} шт. за ${spentSilver} ⚪ Серебра!`);
+    }
+    if (qty > 0) {
+      book.bids.push({ price: maxPrice, qty, buyer: 'Вы' });
+      if (boughtQty === 0) toast(`Ордер на покупку ${qty} шт. по ${maxPrice} ⚪ размещён в стакане!`);
+    }
+  }
+  renderAll();
+}
+
+// ===================== OTHER TABS & HELPERS =====================
+function renderCamp() {
+  const box = document.getElementById('camp-classes-list');
+  box.innerHTML = '';
+  CLASSES.forEach(c => {
+    const active = c.id === state.activeClass;
+    const div = document.createElement('div');
+    div.style.cssText = `background:#17100a; border:1.5px solid ${active ? '#fbbf24' : '#4d3722'}; border-radius:6px; padding:7px; cursor:pointer;`;
+    div.innerHTML = `
+      <div style="font-size:18px;">${c.icon} <b style="font-size:12px; color:${active ? '#fde68a' : '#fff'};">${c.name}</b></div>
+      <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${c.desc}</div>
+    `;
+    div.onclick = () => { state.activeClass = c.id; switchHeroSub('mannequin'); renderAll(); toast(`Выбран класс: ${c.name}`); };
+    box.appendChild(div);
+  });
+}
+
+function renderAchievements() {
+  const list = document.getElementById('ach-list');
+  list.innerHTML = `
+    <div style="background:rgba(0,0,0,0.06); padding:7px; border-radius:6px;">
+      <b>Охотник на Боссов (★★★)</b> • Текущие ОД: <b>${state.od}</b><br>
+      <span style="font-size:11px;">Следующий вечный +1 ко всем слотам на <b>${(getOdEnh() + 1) * 240} ОД</b></span>
+    </div>
+  `;
+}
+
+function renderRadiantShop() {
+  document.getElementById('rad-shards-cnt').textContent = state.resources.radiant_shard;
+  const list = document.getElementById('radiant-shop-list');
+  const items = [
+    { name: 'Сияющие Сапоги Предела', slot: 'boots', cost: 75, atk: 210, hp: 890 },
+    { name: 'Сияющий Нагрудник Бездны', slot: 'chest', cost: 750, atk: 180, hp: 1450 },
+    { name: 'Сияющий Посох / Клинок', slot: 'weapon', cost: 750, atk: 420, hp: 650 }
+  ];
+  list.innerHTML = '';
+  items.forEach(it => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#17100a; padding:7px; border-radius:6px; border:1px solid #10b981;';
+    row.innerHTML = `
+      <div>
+        <div style="font-size:12px; font-weight:bold; color:#6ee7b7;">${it.name} (200у+)</div>
+        <div style="font-size:10px; color:var(--text-muted);">АТК ${it.atk} • HP ${it.hp}</div>
+      </div>
+      <button class="btn-gold" onclick="buyRadiantItem('${it.name}', '${it.slot}', ${it.cost}, ${it.atk}, ${it.hp})">❇️ ${it.cost}</button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function buyRadiantItem(name, slot, cost, baseAtk, baseHp) {
+  if (state.level < 200) return toast('Сияющий доспех доступен с 200-го уровня!');
+  if (state.resources.radiant_shard < cost) return toast(`Не хватает Сияющих Осколков (нужно ${cost})!`);
+  state.resources.radiant_shard -= cost;
+  state.inventory.push({
+    id: 'itm_' + Date.now(), name, slot, classId: state.activeClass,
+    rarity: 7, lvl: Math.min(250, state.level), baseAtk, baseHp, enh: 0
+  });
+  renderAll();
+  toast(`Создан ${name}!`);
+}
+
+function buyRubyItem(type) {
+  if (type === 'gold' && state.rubies >= 10) { state.rubies -= 10; state.copper += 200000; toast('Обменяно: +20 Золота!'); }
+  else if (type === 'ancient_egg' && state.rubies >= 50) { state.rubies -= 50; state.eggs.ancient++; toast('Куплено Древнее Яйцо Дракона!'); }
+  else if (type === 'meat_pack' && state.rubies >= 20) { state.rubies -= 20; state.meat += 50; toast('Куплено +50 🥩 Мяса!'); }
+  else toast('Недостаточно 💎 Рубинов!');
+  renderAll();
+}
+
+function renderGuild() {
+  const box = document.getElementById('guild-content');
+  if (!state.guild) {
+    box.innerHTML = `
+      <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Создайте свою гильдию за <b>250 💎 Рубинов</b> (тег 2–4 символа).</div>
+      <input id="g-tag" maxlength="4" placeholder="Тег (2-4 симв.)" class="btn-dark" style="width:100%; margin-bottom:5px;">
+      <input id="g-name" placeholder="Название гильдии" class="btn-dark" style="width:100%; margin-bottom:6px;">
+      <button class="btn-gold" style="width:100%;" onclick="createGuild()">Создать гильдию (250 💎)</button>
+    `;
+  } else {
+    box.innerHTML = `
+      <div style="font-size:13px; font-weight:bold; color:#fde68a;">[${state.guild.tag}] ${state.guild.name}</div>
+      <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Участников: 1/30 • Казна: 0 🟡</div>
+    `;
+  }
+}
+
+function createGuild() {
+  const tag = document.getElementById('g-tag').value.trim();
+  const name = document.getElementById('g-name').value.trim();
+  if (tag.length < 2 || tag.length > 4) return toast('Тег должен быть от 2 до 4 символов!');
+  if (!name) return toast('Введите название гильдии!');
+  if (/хуй|пизд|бля|еба|писк|сук/i.test(tag + name)) return toast('Недопустимые слова в названии или теге!');
+  if (state.rubies < 250) return toast('Нужно 250 💎 Рубинов!');
+  state.rubies -= 250;
+  state.guild = { tag: tag.toUpperCase(), name };
+  renderGuild();
+  renderAll();
+  toast(`Гильдия [${state.guild.tag}] ${state.guild.name} создана!`);
+}
+
+// ===================== NAVIGATION & TEST TOOLS =====================
+function switchTab(tab) {
+  ['hero', 'worlds', 'bag', 'market', 'guild'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'flex' : 'none';
+    document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+  });
+  renderAll();
+}
+function switchHeroSub(sub) {
+  ['mannequin', 'dragons', 'camp', 'ach'].forEach(s => {
+    document.getElementById(`hero-sub-${s}`).style.display = s === sub ? 'block' : 'none';
+    document.getElementById(`hsub-${s}`).classList.toggle('active', s === sub);
+  });
+}
+function switchBagSub(sub) {
+  ['items', 'forge'].forEach(s => {
+    document.getElementById(`bag-sub-${s}`).style.display = s === sub ? 'block' : 'none';
+    document.getElementById(`bsub-${s}`).classList.toggle('active', s === sub);
+  });
+}
+function switchMarketSub(sub) {
+  ['orderbook', 'radiant', 'shop'].forEach(s => {
+    document.getElementById(`market-sub-${s}`).style.display = s === sub ? 'block' : 'none';
+    document.getElementById(`msub-${s}`).classList.toggle('active', s === sub);
+  });
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openTestModal() { document.getElementById('modal-test').classList.add('open'); }
+
+function testBoost(lvl) {
+  state.level = Math.max(state.level, lvl);
+  state.copper += 500000;
+  state.rubies += 500;
+  state.meat += 150;
+  state.resources.dark_crystal += 10;
+  state.resources.stone_weak += 25;
+  if (lvl >= 200) state.resources.radiant_shard += 850;
+  state.equipped[state.activeClass].chest = {
+    id: 'itm_test_chest', name: lvl >= 200 ? 'Сияющий Нагрудник' : 'Божественный Нагрудник',
+    slot: 'chest', classId: state.activeClass, rarity: lvl >= 200 ? 7 : 6, lvl, baseAtk: 160, baseHp: 1100, enh: 5
+  };
+  closeModal('modal-test');
+  renderAll();
+  toast(`Установлен ${lvl} уровень и выданы ресурсы!`);
+}
+function testGiveAwakenCrystals() {
+  state.resources.crys_legend += 5;
+  state.resources.crys_mythic += 5;
+  state.resources.crys_divine += 5;
+  closeModal('modal-test');
+  renderAll();
+  toast('Выдано по 5 🟠, 🟣 и 🔴 Кристаллов Пробуждения!');
+}
+function testGiveChestsAndDragons() {
+  state.resources.chest_common += 2;
+  state.resources.chest_legend += 2;
+  state.resources.chest_mythic += 1;
+  state.resources.chest_divine += 1;
+  state.resources.chest_radiant += 1;
+  state.resources.broken_radiant += 3;
+  state.eggs.common += 2;
+  state.eggs.rare += 2;
+  state.eggs.ancient += 1;
+  state.meat += 100;
+  closeModal('modal-test');
+  renderAll();
+  toast('Выданы Сундуки Боссов, Яйца и 100 🥩 Мяса!');
+}
+function testUnequipAll() {
+  const eq = state.equipped[state.activeClass];
+  ALL_SLOTS.forEach(s => {
+    if (eq[s.id]) { state.inventory.push(eq[s.id]); delete eq[s.id]; }
+  });
+  closeModal('modal-test');
+  renderAll();
+  toast('Все вещи сняты — цифры +N скрыты на пустых слотах!');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>
